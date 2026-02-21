@@ -48,7 +48,7 @@ class AuthService {
       final credential = GoogleAuthProvider.credential(
         accessToken: googleAuth.accessToken,
         idToken: googleAuth.idToken,
-      );
+      );  
 
       result = await _auth.signInWithCredential(credential);
     }
