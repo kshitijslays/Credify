@@ -3,7 +3,9 @@ import 'package:video_player/video_player.dart';
 import '../../theme/colors.dart';
 
 class ReelsScreen extends StatefulWidget {
-  const ReelsScreen({super.key});
+  final bool isActive;
+
+  const ReelsScreen({super.key, this.isActive = true});
 
   @override
   State<ReelsScreen> createState() => _ReelsScreenState();
@@ -64,6 +66,7 @@ class _ReelsScreenState extends State<ReelsScreen> {
             fakePercent: reel["fake"] as int,
             notSurePercent: reel["notSure"] as int,
             comments: reel["comments"] as int,
+            isActive: widget.isActive,
           );
         },
       ),
@@ -80,6 +83,7 @@ class _ReelPage extends StatefulWidget {
   final int fakePercent;
   final int notSurePercent;
   final int comments;
+  final bool isActive;
 
   const _ReelPage({
     required this.videoUrl,
@@ -90,6 +94,7 @@ class _ReelPage extends StatefulWidget {
     required this.fakePercent,
     required this.notSurePercent,
     required this.comments,
+    this.isActive = true,
   });
 
   @override
@@ -99,6 +104,7 @@ class _ReelPage extends StatefulWidget {
 class _ReelPageState extends State<_ReelPage> {
   late VideoPlayerController _controller;
   bool _isPlaying = true;
+  bool _userPaused = false; // tracks if user manually paused
   String? _selectedVote;
 
   Color get _scoreColor {
@@ -120,8 +126,27 @@ class _ReelPageState extends State<_ReelPage> {
       ..initialize().then((_) {
         setState(() {});
         _controller.setLooping(true);
-        _controller.play();
+        // Only auto-play if the Reels tab is currently active
+        if (widget.isActive) {
+          _controller.play();
+        } else {
+          _isPlaying = false;
+        }
       });
+  }
+
+  @override
+  void didUpdateWidget(covariant _ReelPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActive != widget.isActive) {
+      if (widget.isActive && !_userPaused) {
+        _controller.play();
+        setState(() => _isPlaying = true);
+      } else if (!widget.isActive) {
+        _controller.pause();
+        setState(() => _isPlaying = false);
+      }
+    }
   }
 
   @override
@@ -135,9 +160,11 @@ class _ReelPageState extends State<_ReelPage> {
       if (_controller.value.isPlaying) {
         _controller.pause();
         _isPlaying = false;
+        _userPaused = true;
       } else {
         _controller.play();
         _isPlaying = true;
+        _userPaused = false;
       }
     });
   }

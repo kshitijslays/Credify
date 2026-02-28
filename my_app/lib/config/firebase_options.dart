@@ -22,7 +22,7 @@ class DefaultFirebaseOptions {
   // TODO: Replace with your actual web Firebase config from Firebase Console
   static const FirebaseOptions web = FirebaseOptions(
     apiKey: 'AIzaSyDZ4hF1Vs5rchW8yp8_mvVgOhX1NpLQTa4',
-    appId: '1:78783030199:web:YOUR_WEB_APP_ID',
+    appId: '1:78783030199:android:49daa099bee56e183bfe32',
     messagingSenderId: '78783030199',
     projectId: 'credify-29e5c',
     storageBucket: 'credify-29e5c.firebasestorage.app',
